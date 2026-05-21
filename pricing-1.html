@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airbnb Pricing & Profitability Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom range slider styling */
+        input[type="range"] {
+            accent-color: #FF5A5F;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-rose-500 text-white rounded-lg">
+                    <i data-lucide="home" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-slate-900">HostSuite</h1>
+                    <p class="text-xs text-slate-500 font-medium">Airbnb Pricing & Yield Simulator</p>
+                </div>
+            </div>
+            
+            <!-- Quick Preset Buttons -->
+            <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+                <button onclick="applyPreset('budget')" id="preset-budget" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-900">
+                    Budget Cozy Room
+                </button>
+                <button onclick="applyPreset('midrange')" id="preset-midrange" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 bg-white text-slate-900 shadow-sm">
+                    Standard Condo
+                </button>
+                <button onclick="applyPreset('premium')" id="preset-premium" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-900">
+                    Luxury Villa
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- LEFT PANEL: Inputs (Form Elements) -->
+            <section class="lg:col-span-5 space-y-6">
+                
+                <!-- Fixed Cost Box -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                        <i data-lucide="wallet" class="w-5 h-5 text-rose-500"></i>
+                        <h2 class="font-bold text-slate-900">1. Monthly Fixed Costs</h2>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Total Rental / Mortgage (RM)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-sm font-semibold">RM</span>
+                                <input type="number" id="input-rental" class="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-sm font-semibold" value="2000" oninput="calculate()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Electricity (Est. RM)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-sm font-semibold">RM</span>
+                                <input type="number" id="input-electricity" class="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-sm font-semibold" value="300" oninput="calculate()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Water (Est. RM)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-sm font-semibold">RM</span>
+                                <input type="number" id="input-water" class="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-sm font-semibold" value="40" oninput="calculate()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Indah Water (RM)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-sm font-semibold">RM</span>
+                                <input type="number" id="input-indahwater" class="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-sm font-semibold" value="8" oninput="calculate()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Netflix / Internet (RM)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-sm font-semibold">RM</span>
+                                <input type="number" id="input-netflix" class="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-sm font-semibold" value="55" oninput="calculate()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Variable / Operations Cost Box -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-rose-500"></i>
+                        <h2 class="font-bold text-slate-900">2. Operational Details</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Cleaning Cost (Per Turn)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-sm font-semibold">RM</span>
+                                <input type="number" id="input-cleaning" class="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-sm font-semibold" value="60" oninput="calculate()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Avg. Length of Stay</label>
+                            <div class="relative">
+                                <input type="number" id="input-staylength" min="1" max="30" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-sm font-semibold" value="2" oninput="calculate()">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs">Nights</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed italic">
+                        *Cleaning cost runs every checkout. Fewer average stay days means higher total cleaning runs.
+                    </p>
+                </div>
+
+                <!-- STAGE 3: Pricing Strategy -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                        <i data-lucide="dollar-sign" class="w-5 h-5 text-rose-500"></i>
+                        <h2 class="font-bold text-slate-900">3. Calendar Pricing Strategy</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">Weekday Night</label>
+                                <span id="suggested-weekday" class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">Suggest: RM150</span>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-sm font-semibold">RM</span>
+                                <input type="number" id="input-weekday-rate" class="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-sm font-semibold" value="160" oninput="calculate()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">Weekend Night</label>
+                                <span id="suggested-weekend" class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">Suggest: RM230</span>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-sm font-semibold">RM</span>
+                                <input type="number" id="input-weekend-rate" class="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-sm font-semibold" value="240" oninput="calculate()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STAGE 4: Simulated Occupancy -->
+                <div class="bg-rose-50/50 rounded-2xl p-6 border border-rose-100 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2 pb-3 border-b border-rose-100">
+                        <i data-lucide="sliders" class="w-5 h-5 text-rose-500"></i>
+                        <h2 class="font-bold text-slate-900">4. Month Occupancy Slider</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Weekdays Booked (Max 22)</span>
+                                <span id="label-weekday-occupancy" class="text-rose-600">12 Nights</span>
+                            </div>
+                            <input type="range" id="input-weekday-occupancy" min="0" max="22" value="12" class="w-full h-2 bg-rose-200 rounded-lg appearance-none cursor-pointer" oninput="calculate()">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Weekends Booked (Max 8)</span>
+                                <span id="label-weekend-occupancy" class="text-rose-600">6 Nights</span>
+                            </div>
+                            <input type="range" id="input-weekend-occupancy" min="0" max="8" value="6" class="w-full h-2 bg-rose-200 rounded-lg appearance-none cursor-pointer" oninput="calculate()">
+                        </div>
+                        
+                        <div class="pt-2 flex justify-between items-center text-xs text-slate-500 border-t border-rose-100">
+                            <span>Total Booked Nights:</span>
+                            <span id="label-total-nights" class="font-extrabold text-slate-800 text-sm">18 / 30 Nights (60%)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- RIGHT PANEL: Calculations, Outputs, and Analytics -->
+            <section class="lg:col-span-7 space-y-6">
+                
+                <!-- Main KPI Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    
+                    <!-- Monthly Profit Card -->
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute -right-6 -bottom-6 text-slate-700/20 transform rotate-12">
+                            <i data-lucide="trending-up" class="w-32 h-32"></i>
+                        </div>
+                        <div class="z-10">
+                            <span class="text-slate-400 text-xs font-medium uppercase tracking-widest block mb-1">Projected Net Profit</span>
+                            <h3 id="stat-net-profit" class="text-3xl font-black">RM 0</h3>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-700/60 z-10 flex justify-between items-center">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase">Margin Percent</span>
+                            <span id="stat-margin" class="text-xs font-bold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Projected Revenue Card -->
+                    <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <span class="text-slate-500 text-xs font-bold uppercase tracking-widest block mb-1">Gross Revenue</span>
+                            <h3 id="stat-gross-revenue" class="text-2xl font-extrabold text-slate-900">RM 0</h3>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+                            <span class="text-[10px] text-slate-500 uppercase font-semibold">Average Nightly</span>
+                            <span id="stat-avg-nightly" class="text-xs font-extrabold text-slate-700">RM 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Total Expenses Card -->
+                    <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <span class="text-slate-500 text-xs font-bold uppercase tracking-widest block mb-1">Total Outgoings</span>
+                            <h3 id="stat-total-expenses" class="text-2xl font-extrabold text-slate-900">RM 0</h3>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+                            <span class="text-[10px] text-slate-500 uppercase font-semibold">Total Cleanings</span>
+                            <span id="stat-total-cleanings" class="text-xs font-extrabold text-slate-700">0 stays</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Dynamic Breakdowns & Charts -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-lg">Financial Breakdown</h3>
+                            <p class="text-xs text-slate-500">A visual look into your monthly cash flows & asset performance</p>
+                        </div>
+                        <div class="flex gap-4 text-xs font-medium text-slate-500">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 bg-indigo-500 rounded-full"></span> Fixed
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 bg-rose-500 rounded-full"></span> Variable
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 bg-emerald-500 rounded-full"></span> Net Profit
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        <!-- Chart container -->
+                        <div class="md:col-span-6 flex justify-center h-52">
+                            <canvas id="profitChart"></canvas>
+                        </div>
+
+                        <!-- Mini breakdown numbers -->
+                        <div class="md:col-span-6 space-y-4">
+                            <div class="p-3 bg-slate-50 rounded-xl space-y-2">
+                                <div class="flex justify-between text-xs font-semibold text-slate-500">
+                                    <span>Fixed Overhead (Fixed)</span>
+                                    <span id="breakdown-fixed" class="font-bold text-slate-800">RM 0</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-1.5">
+                                    <div id="progress-fixed" class="bg-indigo-500 h-1.5 rounded-full" style="width: 40%"></div>
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-slate-50 rounded-xl space-y-2">
+                                <div class="flex justify-between text-xs font-semibold text-slate-500">
+                                    <span>Cleaning Operations (Variable)</span>
+                                    <span id="breakdown-variable" class="font-bold text-slate-800">RM 0</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-1.5">
+                                    <div id="progress-variable" class="bg-rose-500 h-1.5 rounded-full" style="width: 20%"></div>
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-emerald-50/50 border border-emerald-100 rounded-xl space-y-2">
+                                <div class="flex justify-between text-xs font-bold text-emerald-800">
+                                    <span>Net Monthly Margin</span>
+                                    <span id="breakdown-margin" class="font-black text-emerald-600">RM 0</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-1.5">
+                                    <div id="progress-margin" class="bg-emerald-500 h-1.5 rounded-full" style="width: 40%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Insight / Suggestion Engine -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                        <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 animate-pulse"></i>
+                        <h3 class="font-bold text-slate-900">Host Strategy Analytics</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Breakeven stat -->
+                        <div class="border border-slate-100 rounded-xl p-4 flex gap-3 items-start">
+                            <div class="p-2 bg-blue-50 text-blue-600 rounded-lg shrink-0">
+                                <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wide">Breakeven Threshold</h4>
+                                <p id="insight-breakeven" class="text-lg font-black text-slate-800 mt-1">0 Nights</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Needed to cover all monthly expenses.</p>
+                            </div>
+                        </div>
+
+                        <!-- Yield/Occupancy health -->
+                        <div class="border border-slate-100 rounded-xl p-4 flex gap-3 items-start">
+                            <div class="p-2 bg-purple-50 text-purple-600 rounded-lg shrink-0">
+                                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wide">Yield Optimization (RPM)</h4>
+                                <p id="insight-yield" class="text-lg font-black text-slate-800 mt-1">RM 0</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Revenue Generated per Available Night.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic alert/advice widget -->
+                    <div id="advice-box" class="p-4 rounded-xl flex gap-3 items-start text-xs font-semibold">
+                        <i data-lucide="info" class="w-5 h-5 text-rose-500 shrink-0"></i>
+                        <p id="advice-text" class="leading-relaxed"></p>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-t border-slate-200 mt-12">
+        <div class="text-center text-xs text-slate-400">
+            <p>© 2026 HostSuite Analytics. Built for smart Airbnb hosts. Rates and calculations simulated for educational planning only.</p>
+        </div>
+    </footer>
+
+    <!-- Script Logic -->
+    <script>
+        // Preset Definitions
+        const presets = {
+            budget: {
+                rental: 1100,
+                electricity: 150,
+                water: 20,
+                indahwater: 8,
+                netflix: 33,
+                cleaning: 40,
+                staylength: 1,
+                weekdayRate: 90,
+                weekendRate: 130,
+                weekdayOcc: 10,
+                weekendOcc: 4
+            },
+            midrange: {
+                rental: 2000,
+                electricity: 300,
+                water: 40,
+                indahwater: 8,
+                netflix: 55,
+                cleaning: 60,
+                staylength: 2,
+                weekdayRate: 160,
+                weekendRate: 240,
+                weekdayOcc: 12,
+                weekendOcc: 6
+            },
+            premium: {
+                rental: 4500,
+                electricity: 650,
+                water: 90,
+                indahwater: 8,
+                netflix: 55,
+                cleaning: 120,
+                staylength: 3,
+                weekdayRate: 380,
+                weekendRate: 580,
+                weekdayOcc: 14,
+                weekendOcc: 7
+            }
+        };
+
+        // Chart Instance
+        let profitChartInstance = null;
+
+        // Suggested Rate Calculators (heuristic rules of thumb)
+        function updatePricingSuggestions(fixedCosts) {
+            const dailyFixedProportion = (fixedCosts / 30);
+            
+            // Standard recommended formula:
+            // Weekday Base: cover at least 2.5x daily fixed baseline.
+            // Weekend Base: cover at least 3.8x daily fixed baseline (Weekend premium factor)
+            const suggestedWeekday = Math.round(dailyFixedProportion * 2.1);
+            const suggestedWeekend = Math.round(dailyFixedProportion * 3.1);
+
+            document.getElementById('suggested-weekday').innerText = `Suggest: RM${Math.max(suggestedWeekday, 60)}`;
+            document.getElementById('suggested-weekend').innerText = `Suggest: RM${Math.max(suggestedWeekend, 90)}`;
+        }
+
+        // Apply a config preset
+        function applyPreset(presetKey) {
+            const preset = presets[presetKey];
+            if (!preset) return;
+
+            // Highlight preset buttons beautifully
+            ['budget', 'midrange', 'premium'].forEach(key => {
+                const btn = document.getElementById(`preset-${key}`);
+                if (key === presetKey) {
+                    btn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 bg-rose-500 text-white shadow-sm shadow-rose-200";
+                } else {
+                    btn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-900";
+                }
+            });
+
+            // Set input values
+            document.getElementById('input-rental').value = preset.rental;
+            document.getElementById('input-electricity').value = preset.electricity;
+            document.getElementById('input-water').value = preset.water;
+            document.getElementById('input-indahwater').value = preset.indahwater;
+            document.getElementById('input-netflix').value = preset.netflix;
+            document.getElementById('input-cleaning').value = preset.cleaning;
+            document.getElementById('input-staylength').value = preset.staylength;
+            document.getElementById('input-weekday-rate').value = preset.weekdayRate;
+            document.getElementById('input-weekend-rate').value = preset.weekendRate;
+            document.getElementById('input-weekday-occupancy').value = preset.weekdayOcc;
+            document.getElementById('input-weekend-occupancy').value = preset.weekendOcc;
+
+            // Compute dynamic figures
+            calculate();
+        }
+
+        // Computational engine
+        function calculate() {
+            // Get current user inputs safely
+            const rental = parseFloat(document.getElementById('input-rental').value) || 0;
+            const electricity = parseFloat(document.getElementById('input-electricity').value) || 0;
+            const water = parseFloat(document.getElementById('input-water').value) || 0;
+            const indahwater = parseFloat(document.getElementById('input-indahwater').value) || 0;
+            const netflix = parseFloat(document.getElementById('input-netflix').value) || 0;
+
+            const cleaningCost = parseFloat(document.getElementById('input-cleaning').value) || 0;
+            const stayLength = parseFloat(document.getElementById('input-staylength').value) || 1;
+
+            const weekdayRate = parseFloat(document.getElementById('input-weekday-rate').value) || 0;
+            const weekendRate = parseFloat(document.getElementById('input-weekend-rate').value) || 0;
+
+            const weekdayOcc = parseInt(document.getElementById('input-weekday-occupancy').value) || 0;
+            const weekendOcc = parseInt(document.getElementById('input-weekend-occupancy').value) || 0;
+
+            // Update range labels on UI
+            document.getElementById('label-weekday-occupancy').innerText = `${weekdayOcc} Nights`;
+            document.getElementById('label-weekend-occupancy').innerText = `${weekendOcc} Nights`;
+
+            const totalNights = weekdayOcc + weekendOcc;
+            const occupancyRate = totalNights > 0 ? Math.round((totalNights / 30) * 100) : 0;
+            document.getElementById('label-total-nights').innerText = `${totalNights} / 30 Nights (${occupancyRate}%)`;
+
+            // 1. Compute Revenues
+            const grossRevenue = (weekdayOcc * weekdayRate) + (weekendOcc * weekendRate);
+
+            // 2. Compute Expenses
+            const fixedExpenses = rental + electricity + water + indahwater + netflix;
+            
+            // Cleanings are generated by checkout events
+            // We approximate checkout occurrences by total booked nights divided by stay duration.
+            const totalCleanings = totalNights > 0 ? Math.ceil(totalNights / stayLength) : 0;
+            const totalCleaningExpense = totalCleanings * cleaningCost;
+
+            const totalExpenses = fixedExpenses + totalCleaningExpense;
+
+            // 3. Profits & Margin
+            const netProfit = grossRevenue - totalExpenses;
+            const margin = grossRevenue > 0 ? Math.round((netProfit / grossRevenue) * 100) : 0;
+
+            // 4. Update core UI displays
+            document.getElementById('stat-net-profit').innerText = `RM ${netProfit.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})}`;
+            document.getElementById('stat-gross-revenue').innerText = `RM ${grossRevenue.toLocaleString()}`;
+            document.getElementById('stat-total-expenses').innerText = `RM ${totalExpenses.toLocaleString()}`;
+            document.getElementById('stat-total-cleanings').innerText = `${totalCleanings} Checkouts`;
+
+            // Adjust margin indicators
+            const marginStat = document.getElementById('stat-margin');
+            marginStat.innerText = `${margin}%`;
+            if (netProfit < 0) {
+                marginStat.className = "text-xs font-bold bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded";
+                document.getElementById('stat-net-profit').className = "text-3xl font-black text-rose-400";
+            } else {
+                marginStat.className = "text-xs font-bold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded";
+                document.getElementById('stat-net-profit').className = "text-3xl font-black text-white";
+            }
+
+            // Average Nightly rates actually booked
+            const avgNightly = totalNights > 0 ? Math.round(grossRevenue / totalNights) : 0;
+            document.getElementById('stat-avg-nightly').innerText = `RM ${avgNightly}/night`;
+
+            // Yield RPM (Revenue per available room per month)
+            const monthlyYield = Math.round(grossRevenue / 30);
+            document.getElementById('insight-yield').innerText = `RM ${monthlyYield}/night`;
+
+            // Breakeven Point Calculation
+            // We need to calculate how many nights are required to cover total operational expenses
+            // Since checkout cleanings are variables, we calculate the effective night yield margin = Weighted Avg Rate - (Cleaning / StayLength)
+            const variablePerNight = cleaningCost / stayLength;
+            const effectiveNightProfit = avgNightly - variablePerNight;
+            
+            let breakevenNights = 0;
+            if (effectiveNightProfit > 0) {
+                breakevenNights = Math.ceil(fixedExpenses / effectiveNightProfit);
+            } else {
+                breakevenNights = 99; // impossible to break even
+            }
+            
+            const breakevenDisplay = document.getElementById('insight-breakeven');
+            if (breakevenNights <= 30 && effectiveNightProfit > 0) {
+                breakevenDisplay.innerText = `${breakevenNights} Nights`;
+                breakevenDisplay.className = "text-lg font-black text-slate-800 mt-1";
+            } else {
+                breakevenDisplay.innerText = "Never (Loss)";
+                breakevenDisplay.className = "text-lg font-black text-rose-600 mt-1";
+            }
+
+            // Update breakdown percentages visually
+            document.getElementById('breakdown-fixed').innerText = `RM ${fixedExpenses.toLocaleString()}`;
+            document.getElementById('breakdown-variable').innerText = `RM ${totalCleaningExpense.toLocaleString()}`;
+            document.getElementById('breakdown-margin').innerText = `RM ${Math.max(0, netProfit).toLocaleString()}`;
+
+            const maxCashFlow = Math.max(grossRevenue, totalExpenses);
+            const fixedPct = maxCashFlow > 0 ? Math.round((fixedExpenses / maxCashFlow) * 100) : 0;
+            const variablePct = maxCashFlow > 0 ? Math.round((totalCleaningExpense / maxCashFlow) * 100) : 0;
+            const marginPct = maxCashFlow > 0 && netProfit > 0 ? Math.round((netProfit / maxCashFlow) * 100) : 0;
+
+            document.getElementById('progress-fixed').style.width = `${fixedPct}%`;
+            document.getElementById('progress-variable').style.width = `${variablePct}%`;
+            document.getElementById('progress-margin').style.width = `${marginPct}%`;
+
+            // Generate strategic tips & alerts
+            generateStrategyAdvice(netProfit, margin, totalCleaningExpense, grossRevenue, cleaningCost, stayLength, weekendRate, weekdayRate, fixedExpenses);
+
+            // Suggested calculations based on current fixed costs
+            updatePricingSuggestions(fixedExpenses);
+
+            // Update Charts
+            renderChart(fixedExpenses, totalCleaningExpense, Math.max(0, netProfit));
+        }
+
+        // Strategic Advisor logic rules
+        function generateStrategyAdvice(profit, margin, cleaningTotal, gross, cleaningCost, stayLength, weekend, weekday, fixed) {
+            const adviceBox = document.getElementById('advice-box');
+            const adviceText = document.getElementById('advice-text');
+
+            if (profit < 0) {
+                adviceBox.className = "p-4 rounded-xl flex gap-3 items-start text-xs font-semibold bg-rose-50 border border-rose-100 text-rose-700";
+                adviceText.innerText = `Alert: Currently running at a monthly loss of RM ${Math.abs(profit)}. Consider raising your weekday rate or marketing more to push occupancy over your breakeven threshold.`;
+            } else if (cleaningTotal > (gross * 0.25) && gross > 0) {
+                adviceBox.className = "p-4 rounded-xl flex gap-3 items-start text-xs font-semibold bg-amber-50 border border-amber-100 text-amber-800";
+                adviceText.innerText = `Tip: Cleaning fees represent ${( (cleaningTotal/gross)*100 ).toFixed(0)}% of your gross earnings. If your average stay is short (${stayLength} nights), consider establishing a 2-night minimum stay configuration on your Airbnb settings to reduce checkout turnaround costs.`;
+            } else if (weekend < (weekday * 1.3)) {
+                adviceBox.className = "p-4 rounded-xl flex gap-3 items-start text-xs font-semibold bg-indigo-50 border border-indigo-100 text-indigo-800";
+                adviceText.innerText = `Pricing Tip: Your weekend premium is low. Weekends command higher demand. Standard strategies leverage a 30% to 50% premium over weekday rates. Try pushing weekends to RM ${Math.round(weekday * 1.4)}.`;
+            } else if (margin > 40) {
+                adviceBox.className = "p-4 rounded-xl flex gap-3 items-start text-xs font-semibold bg-emerald-50 border border-emerald-100 text-emerald-800";
+                adviceText.innerText = `Awesome Job! Your net margin is ${margin}%. You are running an extremely healthy hospitality operation. Consider setting up a rainy-day repair fund with 5% of your profits.`;
+            } else {
+                adviceBox.className = "p-4 rounded-xl flex gap-3 items-start text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700";
+                adviceText.innerText = `Operational Health Check: You're in the green with a stable RM ${profit} profit. Aim for pricing optimization based on your seasonal demand.`;
+            }
+        }
+
+        // Chart.js render engine
+        function renderChart(fixed, variable, profit) {
+            const ctx = document.getElementById('profitChart').getContext('2d');
+
+            // Destroy previous chart instance before drawing to prevent overlap glitches
+            if (profitChartInstance) {
+                profitChartInstance.destroy();
+            }
+
+            profitChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Fixed Expenses', 'Variable (Cleanings)', 'Projected Profit'],
+                    datasets: [{
+                        data: [fixed, variable, profit],
+                        backgroundColor: [
+                            '#6366F1', // Indigo for fixed
+                            '#F43F5E', // Rose for variable
+                            '#10B981'  // Emerald for profit
+                        ],
+                        borderWidth: 2,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // Initialize icons and initial load state
+        window.onload = function() {
+            lucide.createIcons();
+            // Start default with Midrange Standard Condo simulation config
+            applyPreset('midrange');
+        };
+    </script>
+</body>
+</html>
